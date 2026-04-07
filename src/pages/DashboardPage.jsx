@@ -10,13 +10,10 @@ export default function DashboardPage() {
   const { location, error: geoError, loading: geoLoading } = useGeolocation();
   const [selectedDateStr, setSelectedDateStr] = useState(format(new Date(), 'yyyy-MM-dd'));
 
-  // Convert selected string back to Date object for the hook
-  const selectedDate = new Date(selectedDateStr);
-
   const { data, loading: weatherLoading, error: weatherError } = useWeatherData(
     location?.lat,
     location?.lon,
-    selectedDate
+    selectedDateStr
   );
 
   if (geoLoading) {
@@ -62,6 +59,7 @@ export default function DashboardPage() {
           <input 
             type="date" 
             value={selectedDateStr}
+            max={format(new Date(), 'yyyy-MM-dd')}
             onChange={(e) => setSelectedDateStr(e.target.value)}
             className="bg-transparent border-none outline-none text-white font-medium focus:ring-0 cursor-pointer color-scheme-dark"
             style={{ colorScheme: 'dark' }}

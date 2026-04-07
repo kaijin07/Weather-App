@@ -6,6 +6,36 @@ import {
 import { Card } from '../ui/Card';
 import { parseISO, format } from 'date-fns';
 
+const CustomTooltip = ({ active, payload, label }) => {
+  if (active && payload && payload.length) {
+    return (
+      <div className="bg-slate-900/90 backdrop-blur-md p-3 border border-white/10 shadow-xl rounded-xl">
+        <p className="font-bold text-slate-100 border-b pb-1 mb-2 border-white/10">{label}</p>
+        {payload.map((entry, idx) => (
+          <p key={idx} style={{ color: entry.color }} className="text-sm font-medium leading-tight my-1">
+            {entry.name}: {typeof entry.value === 'number' ? entry.value.toFixed(1) : entry.value}
+          </p>
+        ))}
+      </div>
+    );
+  }
+  return null;
+};
+
+const ChartWrapper = ({ title, children, extra }) => (
+  <Card className="flex flex-col h-96">
+    <div className="flex justify-between items-center mb-6">
+      <h3 className="font-semibold text-lg text-slate-100">{title}</h3>
+      {extra && <div className="text-sm font-medium text-slate-300 bg-white/10 px-3 py-1 rounded-full">{extra}</div>}
+    </div>
+    <div className="flex-1 min-h-0 w-full overflow-x-auto overflow-y-hidden">
+      <div className="min-w-175 h-full">
+         {children}
+      </div>
+    </div>
+  </Card>
+);
+
 export default function HistoricalCharts({ data }) {
   if (!data?.weather?.daily) return null;
 
@@ -74,36 +104,6 @@ export default function HistoricalCharts({ data }) {
   }, [w, aqDaily]);
 
   const totalPrecip = chartData.reduce((acc, curr) => acc + (curr.precip || 0), 0);
-
-  const CustomTooltip = ({ active, payload, label }) => {
-    if (active && payload && payload.length) {
-      return (
-        <div className="bg-slate-900/90 backdrop-blur-md p-3 border border-white/10 shadow-xl rounded-xl">
-          <p className="font-bold text-slate-100 border-b pb-1 mb-2 border-white/10">{label}</p>
-          {payload.map((entry, idx) => (
-            <p key={idx} style={{ color: entry.color }} className="text-sm font-medium leading-tight my-1">
-              {entry.name}: {typeof entry.value === 'number' ? entry.value.toFixed(1) : entry.value}
-            </p>
-          ))}
-        </div>
-      );
-    }
-    return null;
-  };
-
-  const ChartWrapper = ({ title, children, extra }) => (
-    <Card className="flex flex-col h-96">
-      <div className="flex justify-between items-center mb-6">
-        <h3 className="font-semibold text-lg text-slate-100">{title}</h3>
-        {extra && <div className="text-sm font-medium text-slate-300 bg-white/10 px-3 py-1 rounded-full">{extra}</div>}
-      </div>
-      <div className="flex-1 min-h-0 w-full overflow-x-auto overflow-y-hidden">
-        <div className="min-w-[700px] h-full">
-           {children}
-        </div>
-      </div>
-    </Card>
-  );
 
   return (
     <div className="space-y-6">

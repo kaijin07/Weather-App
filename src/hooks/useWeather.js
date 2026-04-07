@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { fetchWeatherAndAirQuality, fetchHistoricalData } from '../services/api';
 
-export function useWeatherData(lat, lon, dateObj) {
+export function useWeatherData(lat, lon, dateStr) {
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
@@ -12,6 +12,8 @@ export function useWeatherData(lat, lon, dateObj) {
     let mounted = true;
     setLoading(true);
     setError(null);
+
+    const dateObj = dateStr ? new Date(dateStr) : new Date();
 
     fetchWeatherAndAirQuality(lat, lon, dateObj)
       .then((res) => {
@@ -30,7 +32,7 @@ export function useWeatherData(lat, lon, dateObj) {
     return () => {
       mounted = false;
     };
-  }, [lat, lon, dateObj]);
+  }, [lat, lon, dateStr]);
 
   return { data, loading, error };
 }

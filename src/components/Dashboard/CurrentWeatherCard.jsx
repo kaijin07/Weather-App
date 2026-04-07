@@ -14,26 +14,33 @@ export default function CurrentWeatherCard({ data, dateStr }) {
   // the daily array should have length 1 and index 0 is our day.
   const dIndex = 0; 
 
-  const currentTemp = w.current?.temperature_2m;
+  const today = new Date();
+  const todayStr = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+  const isToday = !dateStr || dateStr === todayStr;
+  
+  // Use noon (index 12) data as representative for past dates since current only returns real-time
+  const hrIdx = 12;
+
+  const currentTemp = isToday ? w.current?.temperature_2m : (w.daily?.temperature_2m_max?.[dIndex] ?? w.hourly?.temperature_2m?.[hrIdx]);
   const minTemp = w.daily?.temperature_2m_min?.[dIndex];
   const maxTemp = w.daily?.temperature_2m_max?.[dIndex];
   
-  const precip = w.current?.precipitation;
-  const humidity = w.current?.relative_humidity_2m;
+  const precip = isToday ? w.current?.precipitation : (w.hourly?.precipitation?.[hrIdx] ?? 0);
+  const humidity = isToday ? w.current?.relative_humidity_2m : w.hourly?.relative_humidity_2m?.[hrIdx];
   const uvIndex = w.daily?.uv_index_max?.[dIndex];
   
   const sunrise = w.daily?.sunrise?.[dIndex] ? new Date(w.daily.sunrise[dIndex]).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'}) : 'N/A';
   const sunset = w.daily?.sunset?.[dIndex] ? new Date(w.daily.sunset[dIndex]).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'}) : 'N/A';
   
   const maxWind = w.daily?.wind_speed_10m_max?.[dIndex];
-  const precipProb = w.daily?.precipitation_probability_max?.[dIndex] ?? w.current?.precipitation; // current precip if prob not avail
+  const precipProb = w.daily?.precipitation_probability_max?.[dIndex] ?? (isToday ? w.current?.precipitation : w.hourly?.precipitation?.[hrIdx]);
 
-  const aqi = aq.current?.european_aqi;
-  const pm10 = aq.current?.pm10;
-  const pm25 = aq.current?.pm2_5;
-  const co = aq.current?.carbon_monoxide;
-  const no2 = aq.current?.nitrogen_dioxide;
-  const so2 = aq.current?.sulphur_dioxide;
+  const aqi = isToday ? aq.current?.european_aqi : null;
+  const pm10 = isToday ? aq.current?.pm10 : aq.hourly?.pm10?.[hrIdx];
+  const pm25 = isToday ? aq.current?.pm2_5 : aq.hourly?.pm2_5?.[hrIdx];
+  const co = isToday ? aq.current?.carbon_monoxide : null;
+  const no2 = isToday ? aq.current?.nitrogen_dioxide : null;
+  const so2 = isToday ? aq.current?.sulphur_dioxide : null;
 
   const formatTemp = (val) => {
     if (val == null) return 'N/A';
